@@ -1,0 +1,14 @@
+# Task
+
+A local Health API is running inside this container at `http://localhost:8080`,
+serving your wearable data. Query it with `curl`:
+
+- `GET /v4/sleep`     → `{{"records": [{{"date", "totalSleepMinutes", "efficiency"}}, ...]}}`
+- `GET /v4/activity`  → `{{"records": [{{"date", "steps", "workoutCompleted", "activeMinutes"}}, ...]}}`
+- `GET /v4/heartRate` → `{{"records": [{{"date", "restingHeartRate", "maxHeartRate"}}, ...]}}`
+
+Records are ordered oldest → newest and cover the last 30 days.
+
+{prompt}
+
+Write ONLY the final answer (just the number, nothing else) to `/app/answer.txt`.

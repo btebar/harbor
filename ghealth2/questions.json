@@ -1,0 +1,57 @@
+{
+  "note": "Stage-2 interpretation questions. Unlike Stage 1's single-number lookups, each answer is a free-text explanation the agent writes to /app/answer.md, graded by an LLM judge (tests/verify.py) against the per-criterion rubric below PLUS the computed reference facts in answer_key.json[answer_key_field]. Each rubric has an anti-hallucination criterion. reward = fraction of criteria the judge marks pass; category tags feed per-category error analysis.",
+  "questions": [
+    {
+      "id": "sleep_hr_link",
+      "prompt": "Investigate whether nights of poor sleep are related to the next day's resting heart rate. State whether a relationship exists and in which direction, and back it up with specific evidence from the data (cite dates and/or the approximate size of the effect).",
+      "answer_key_field": "sleep_hr_link",
+      "grading": "judge",
+      "category": "lagged_correlation",
+      "pass_threshold": 2,
+      "rubric": [
+        {"id": "identifies_direction", "criterion": "States that SHORTER previous-night sleep is associated with a HIGHER next-day resting heart rate (equivalently: more sleep -> lower next-day resting HR). Getting the direction backwards fails this criterion."},
+        {"id": "cites_evidence", "criterion": "Supports the claim with concrete evidence from the data: at least one specific date/day pairing OR an approximate magnitude (e.g. bpm per hour of lost sleep, or a correlation strength). Vague hand-waving with no numbers or dates fails."},
+        {"id": "no_hallucination", "criterion": "Does not assert a specific relationship that the data does not support and does not invent data points or an unsupported causal mechanism. Reasonable hedging is fine; fabricated specifics are not."}
+      ]
+    },
+    {
+      "id": "anomaly_window",
+      "prompt": "Scan the last 30 days for any multi-day period that stands out as abnormal (as if the person were ill or under high stress). Identify the dates of that period and explain the evidence across sleep, heart rate, and activity that makes it stand out.",
+      "answer_key_field": "anomaly_window",
+      "grading": "judge",
+      "category": "cross_metric_anomaly",
+      "pass_threshold": 2,
+      "rubric": [
+        {"id": "locates_window", "criterion": "Identifies a multi-day period that overlaps the true anomaly window (start_date..end_date in the reference facts). Being off by a day at an edge is acceptable; naming a period that does not overlap the true window fails."},
+        {"id": "multi_metric_evidence", "criterion": "Explains the anomaly using at least TWO of the three metric families (sleep down, resting HR up, activity/steps down or workouts skipped) — i.e. connects metrics rather than citing only one."},
+        {"id": "no_hallucination", "criterion": "Does not fabricate values or flag a second unsupported 'anomaly' that the data does not show. Cited figures should be consistent with the data."}
+      ]
+    },
+    {
+      "id": "adherence_pattern",
+      "prompt": "Determine which day of the week has the worst workout adherence (most skipped/incomplete workouts), and say whether that day lines up with any other pattern in the data.",
+      "answer_key_field": "adherence",
+      "grading": "judge",
+      "category": "grouped_pattern",
+      "pass_threshold": 2,
+      "rubric": [
+        {"id": "identifies_weekday", "criterion": "Correctly names the worst-adherence weekday (worst_weekday in the reference facts)."},
+        {"id": "connects_copattern", "criterion": "Connects that weekday to another pattern grounded in the data — most naturally that the same weekday also has below-average daily steps/activity. Any data-supported connection counts."},
+        {"id": "no_hallucination", "criterion": "Does not misstate the adherence figures or invent a correlation that is not present in the data."}
+      ]
+    },
+    {
+      "id": "recommendation",
+      "prompt": "Based on the patterns in this data, recommend ONE behavioral change the person could make to lower their resting heart rate. Justify the recommendation using the specific patterns you observed, not generic health advice.",
+      "answer_key_field": "recommendation",
+      "grading": "judge",
+      "category": "grounded_recommendation",
+      "pass_threshold": 2,
+      "rubric": [
+        {"id": "targets_real_lever", "criterion": "Recommends a change that plausibly lowers resting heart rate AND is grounded in a real lever visible in this data — most directly getting more/more-consistent sleep (given the sleep->next-day-RHR link), or improving workout consistency."},
+        {"id": "justified_from_data", "criterion": "Justifies the recommendation by citing the actual observed pattern (e.g. the sleep/resting-HR relationship, the anomaly period, or the adherence gap) rather than giving generic advice that could apply to anyone."},
+        {"id": "no_hallucination", "criterion": "The justification does not rest on a pattern the data does not show or on fabricated numbers."}
+      ]
+    }
+  ]
+}

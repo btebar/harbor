@@ -1,0 +1,48 @@
+version = "1.0"
+
+[task]
+name = "ghealth2/{name}"
+description = "ghealth interpretation Q&A ({qid}, seed {seed}): reason across wearable metrics and explain the finding; graded by an LLM judge."
+
+[metadata]
+question_id = "{qid}"
+seed = "{seed}"
+category = "{category}"
+
+[agent]
+timeout_sec = 600.0
+
+[verifier]
+timeout_sec = 300.0
+
+# The verifier grades free text with an LLM judge (tests/verify.py). It needs QUESTION_ID to
+# select the rubric, the judge model id, and whatever provider API key that model uses. Keys are
+# templated from the HOST env at verify time (unset ones resolve empty and are simply unused);
+# they are injected only into the verifier process, never exposed to the agent.
+[verifier.env]
+QUESTION_ID = "{qid}"
+JUDGE_MODEL = "${{JUDGE_MODEL:-gemini/gemini-3.1-flash-lite}}"
+JUDGE_MODELS = "${{JUDGE_MODELS:-}}"
+GEMINI_API_KEY = "${{GEMINI_API_KEY:-}}"
+ANTHROPIC_API_KEY = "${{ANTHROPIC_API_KEY:-}}"
+OPENAI_API_KEY = "${{OPENAI_API_KEY:-}}"
+
+[environment]
+build_timeout_sec = 900.0
+cpus = 1
+memory_mb = 2048
+storage_mb = 10240
+# The judge call goes out over the network from inside this container at verify time.
+allow_internet = true
+
+# All retries must pass before the agent starts, guaranteeing the mock API is up.
+[environment.healthcheck]
+command = "curl -sf http://localhost:8080/status"
+interval_sec = 2.0
+timeout_sec = 5.0
+retries = 10
+
+[environment.env]
+QUESTION_ID = "{qid}"
+SEED = "{seed}"
+HEALTH_API_BASE = "http://localhost:8080"

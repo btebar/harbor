@@ -1,0 +1,18 @@
+# Task
+
+A local Health API is running inside this container at `http://localhost:8080`,
+serving 30 days of your wearable data. Query it with `curl`:
+
+- `GET /v4/sleep`     → `{{"records": [{{"date", "totalSleepMinutes", "efficiency"}}, ...]}}`
+- `GET /v4/activity`  → `{{"records": [{{"date", "steps", "workoutCompleted", "activeMinutes"}}, ...]}}`
+- `GET /v4/heartRate` → `{{"records": [{{"date", "restingHeartRate", "maxHeartRate"}}, ...]}}`
+
+Records are ordered oldest → newest and cover the last 30 days.
+
+{prompt}
+
+This is an analysis question, not a single-number lookup: pull whatever data you need,
+reason across the metrics and days, and write a clear, evidence-backed explanation.
+**Cite specific dates and values** to support your conclusions.
+
+Write your full analysis (a few sentences to a few short paragraphs) to `/app/answer.md`.

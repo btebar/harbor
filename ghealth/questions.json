@@ -1,0 +1,35 @@
+{
+  "note": "Each question maps to a key in the generated answer_key.json. The verifier compares the agent's structured answer to the computed truth. category tags feed the per-category error analysis the plan calls for (wrong-command vs wrong-extraction vs wrong-arithmetic).",
+  "questions": [
+    {
+      "id": "avg_sleep",
+      "prompt": "Using the Health API, what was the average nightly sleep in hours over the last 30 days? Write only the number, rounded to 2 decimals, to /app/answer.txt.",
+      "answer_key_field": "avg_sleep_hours_30d",
+      "match": "tolerance",
+      "tolerance": 0.05,
+      "category": "aggregate_arithmetic"
+    },
+    {
+      "id": "skipped_count",
+      "prompt": "Using the Health API, how many workouts were skipped (not completed) in the last 30 days? Write only the integer to /app/answer.txt.",
+      "answer_key_field": "skipped_workout_count_30d",
+      "match": "exact",
+      "category": "count_filter"
+    },
+    {
+      "id": "max_rhr",
+      "prompt": "Using the Health API, what was the highest resting heart rate recorded in the last 30 days? Write only the integer to /app/answer.txt.",
+      "answer_key_field": "max_resting_hr_30d",
+      "match": "exact",
+      "category": "extremum"
+    },
+    {
+      "id": "sleep_trend",
+      "prompt": "Using the Health API, compute the change in average nightly sleep (hours) between the last 7 days and the 7 days before that (last7 minus prev7). Write only the signed number, rounded to 2 decimals, to /app/answer.txt.",
+      "answer_key_field": "sleep_trend_last7_vs_prev7_hours",
+      "match": "tolerance",
+      "tolerance": 0.05,
+      "category": "windowed_trend"
+    }
+  ]
+}
